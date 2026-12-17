@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>8-sinf · Fan testlari</title>
+<style>
+  :root{
+    --blue:#4a74e6;
+    --blue-dark:#2f55c4;
+    --green:#ffffff;
+    --green-soft:#ffffff;
+    --ink:#1f2a44;
+    --muted:#5d6b86;
+    --ok:#2e8b3d;
+    --bad:#c8372d;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+    background:var(--green);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    background:var(--blue);
+    color:#fff;
+    padding:36px 20px 70px;
+  }
+  .wrap{max-width:900px;margin:0 auto}
+  header h1{margin:0 0 6px;font-size:clamp(24px,4.5vw,38px);font-weight:800;letter-spacing:-.01em}
+  header p{margin:0 0 18px;opacity:.9;font-size:15px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.35);
+    padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;
+  }
+  main{margin-top:-42px;padding:0 16px 48px}
+  .panel{
+    max-width:900px;margin:0 auto;
+    background:var(--green-soft);
+    border-radius:16px;
+    padding:26px clamp(16px,4vw,34px) 30px;
+    box-shadow:0 6px 22px rgba(30,50,20,.18);
+  }
+  .crumbs{font-size:14px;color:var(--muted);margin-bottom:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .crumbs button{background:none;border:0;padding:0;font:inherit;color:var(--blue-dark);font-weight:600;cursor:pointer;text-decoration:underline}
+  .crumbs b{color:var(--ink)}
+
+  /* testlar ro'yxati */
+  .test-list{display:grid;gap:12px}
+  .test-item{
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
+    background:#fff;border:2px solid transparent;border-radius:12px;
+    padding:16px 18px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%;
+  }
+  .test-item:hover,.test-item:focus-visible{border-color:var(--blue);outline:none}
+  .test-item h3{margin:0 0 4px;font-size:18px}
+  .test-item span{font-size:14px;color:var(--muted)}
+  .badge{
+    background:var(--blue);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;white-space:nowrap
+  }
+  .badge.done{background:var(--ok)}
+
+  /* savol */
+  .counter{font-weight:800;font-size:15px;margin-bottom:6px}
+  .bar{height:8px;background:rgba(0,0,0,.1);border-radius:99px;overflow:hidden;margin-bottom:22px}
+  .bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
+  .topic{color:var(--blue-dark);font-weight:700;font-size:14px;margin-bottom:6px}
+  .question{font-size:clamp(18px,2.6vw,23px);font-weight:800;line-height:1.35;margin:0 0 20px}
+  .options{display:grid;gap:10px}
+  .option{
+    display:flex;align-items:center;gap:12px;
+    background:#fff;border:2px solid #cfd8b0;border-radius:12px;
+    padding:13px 16px;cursor:pointer;font:inherit;color:inherit;text-align:left;width:100%;
+    transition:border-color .12s, background .12s;
+  }
+  .option:hover{border-color:var(--blue)}
+  .option:focus-visible{outline:3px solid rgba(74,116,230,.45);outline-offset:1px}
+  .radio{
+    flex:none;width:20px;height:20px;border-radius:50%;
+    border:2px solid #8a97b3;background:#fff;position:relative;
+  }
+  .letter{font-weight:800;color:var(--blue-dark);flex:none}
+  .option.selected{border-color:var(--blue);background:#eef3ff}
+  .option.selected .radio{border-color:var(--blue)}
+  .option.selected .radio::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--blue)}
+
+  .nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+  .nav .right{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{
+    font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 22px;cursor:pointer;
+    background:var(--blue);color:#fff;
+  }
+  .btn:hover{background:var(--blue-dark)}
+  .btn:focus-visible{outline:3px solid rgba(74,116,230,.45);outline-offset:2px}
+  .btn.ghost{background:#fff;color:var(--blue-dark);border:2px solid var(--blue)}
+  .btn.ghost:hover{background:#eef3ff}
+  .btn.finish{background:var(--ok)}
+  .btn.finish:hover{background:#237030}
+  .btn[disabled]{opacity:.4;cursor:default}
+  .note{color:var(--bad);font-weight:600;font-size:14px;margin-top:14px;min-height:20px}
+
+  /* natija */
+  .score-box{
+    text-align:center;background:#fff;border-radius:14px;padding:26px 16px;margin-bottom:22px;
+  }
+  .score-box .big{font-size:56px;font-weight:800;line-height:1;color:var(--blue-dark)}
+  .score-box .pct{font-size:20px;font-weight:700;margin-top:6px}
+  .score-box p{margin:10px 0 0;color:var(--muted)}
+  .stats{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .stat{padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
+  .stat.g{background:#dff3e0;color:var(--ok)}
+  .stat.r{background:#fbe3e0;color:var(--bad)}
+  .stat.n{background:#e8ebf2;color:var(--muted)}
+  .review h3{margin:0 0 12px}
+  .rev{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;border-left:6px solid var(--muted)}
+  .rev.ok{border-left-color:var(--ok)}
+  .rev.no{border-left-color:var(--bad)}
+  .rev .q{font-weight:700;margin-bottom:6px}
+  .rev .a{font-size:14px;color:var(--muted)}
+  .rev .a b.g{color:var(--ok)}
+  .rev .a b.r{color:var(--bad)}
+
+
+  /* bosh sahifa */
+  body.is-home header{padding-bottom:40px}
+  body.is-home main{margin-top:0}
+  body.is-home .wrap,body.is-home .panel{max-width:1100px}
+  .panel.home{background:transparent;box-shadow:none;padding:34px 0 10px}
+  .home h2{margin:0 0 6px;font-size:26px;font-weight:800;color:#4b5a73}
+  .home .lead{margin:0 0 22px;color:#6a7a5c;font-size:15px;max-width:720px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .card{
+    font:inherit;color:inherit;text-align:left;cursor:pointer;
+    background:rgba(255,255,255,.3);
+    border:1.5px solid rgba(70,100,50,.22);
+    border-radius:14px;padding:18px 18px 16px;
+    display:flex;flex-direction:column;gap:3px;min-height:128px;
+    transition:border-color .15s, background .15s, transform .15s;
+  }
+  .card:hover,.card:focus-visible{border-color:var(--blue);background:rgba(255,255,255,.55);outline:none;transform:translateY(-2px)}
+  .card h3{margin:0 0 4px;font-size:21px;font-weight:800;color:var(--blue-dark)}
+  .card .meta{font-size:13px;color:#6a7a5c}
+  .card .score{font-size:13px;font-weight:700;color:var(--ok);margin-top:4px}
+  .card .go{margin-top:auto;padding-top:12px;font-weight:800;font-size:14px;color:var(--blue-dark)}
+
+
+  /* oq fon va kvadrat kartochkalar */
+  .panel{border:1px solid #e1e7f3}
+  .panel.home{border:0}
+  .option{border-color:#cfd8ee}
+  .bar{background:#e6ebf5}
+  .score-box{background:#f3f6ff}
+  .rev{background:#f6f8fd}
+  .home h2{color:#2a3a5c}
+  .home .lead{color:#5d6b86}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .card{
+    aspect-ratio:1/1;min-height:0;
+    background:#fff;border:1.5px solid #d9e0f0;
+    padding:20px 18px 18px;
+  }
+  .card:hover,.card:focus-visible{background:#f3f6ff}
+  .card .meta{color:#5d6b86}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+  @media (max-width:520px){
+    header{padding-top:26px}
+    .nav .btn{padding:11px 16px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>8-sinf · Fan testlari</h1>
+    <p>Matematika, ona tili va fizikadan interaktiv mashq testlari</p>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+  <div class="panel" id="app"></div>
+</main>
+
+<script>
+/* ============ SAVOLLAR BAZASI ============
+   Yangi test qo'shish: TESTS massiviga yangi obyekt qo'shing.
+   Savol formati: [mavzu, savol, [A, B, C, D], to'g'ri javob indeksi (0..3)]
+*/
+const TESTS = [
+  {
+    title: "1-test · Matematika",
+    topic: "Matematika (algebra va geometriya)",
+    questions: [
+      ["Matematika", "√49 + √16 nechaga teng?", ["9","11","7","65"], 1],
+      ["Matematika", "x² − 9 = 0 tenglamaning ildizlari qaysi?", ["Faqat 3","Faqat −3","3 va −3","Ildizi yo'q"], 2],
+      ["Matematika", "To'g'ri burchakli uchburchakning katetlari 6 va 8 bo'lsa, gipotenuzasi nechaga teng?", ["14","10","12","100"], 1],
+      ["Matematika", "(a + b)² ifoda qaysi ko'rinishga teng?", ["a² + b²","a² + 2ab + b²","a² − 2ab + b²","2a + 2b"], 1],
+      ["Matematika", "ax² + bx + c = 0 kvadrat tenglamaning diskriminanti qaysi formula bilan topiladi?", ["b² − 4ac","b² + 4ac","2b − ac","a² − 4bc"], 0],
+      ["Matematika", "Uchburchak ichki burchaklarining yig'indisi necha gradusga teng?", ["360°","90°","270°","180°"], 3],
+      ["Matematika", "2³ · 2² ifodaning qiymati qaysi darajaga teng?", ["2⁶","2⁵","4⁵","2¹"], 1],
+      ["Matematika", "Tomoni 5 sm bo'lgan kvadratning yuzi necha sm² ga teng?", ["20","10","25","5"], 2],
+      ["Matematika", "200 ning 15 foizi nechaga teng?", ["30","15","20","45"], 0],
+      ["Matematika", "Radiusi 3 bo'lgan aylananing diametri nechaga teng?", ["3","6","9","12"], 1]
+    ]
+  },
+  {
+    title: "2-test · Ona tili",
+    topic: "Ona tili (o'zbek tili)",
+    questions: [
+      ["Ona tili", "Ot so'z turkumi qaysi so'roqlarga javob bo'ladi?", ["Kim? Nima?","Qanday?","Nima qildi?","Nechta?"], 0],
+      ["Ona tili", "\"Kitob\" so'zi nechta bo'g'indan iborat?", ["1","2","3","4"], 1],
+      ["Ona tili", "Sifat so'z turkumi qaysi so'roqqa javob bo'ladi?", ["Kim?","Nima qildi?","Qanday?","Nechta?"], 2],
+      ["Ona tili", "Fe'l qanday ma'noni bildiradi?", ["Harakat yoki holatni","Narsaning nomini","Narsaning belgisini","Narsaning sonini"], 0],
+      ["Ona tili", "\"Katta\" so'ziga zid (antonim) ma'noli so'z qaysi?", ["Baland","Kichik","Uzun","Keng"], 1],
+      ["Ona tili", "\"Chiroyli\" so'ziga yaqin ma'noli (sinonim) so'z qaysi?", ["Yomon","Qo'pol","Go'zal","Sekin"], 2],
+      ["Ona tili", "So'roq gap oxiriga qaysi tinish belgisi qo'yiladi?", ["Nuqta","Undov belgisi","Vergul","So'roq belgisi"], 3],
+      ["Ona tili", "Gapning bosh bo'laklari qaysilar?", ["Ega va kesim","Hol va to'ldiruvchi","Aniqlovchi va hol","Ega va aniqlovchi"], 0],
+      ["Ona tili", "Quyidagilardan qaysi biri ko'plik qo'shimchasi?", ["-ni","-lar","-ga","-da"], 1],
+      ["Ona tili", "\"Bahor keldi.\" gapida ega qaysi so'z?", ["keldi","Ikkalasi ham","Bahor","Hech biri"], 2]
+    ]
+  },
+  {
+    title: "3-test · Fizika",
+    topic: "Fizika (mexanika, issiqlik va elektr)",
+    questions: [
+      ["Fizika", "Tekis harakatda tezlik qaysi formula bilan topiladi?", ["v = s / t","v = s · t","v = t / s","v = s + t"], 0],
+      ["Fizika", "Kuchning o'lchov birligi qaysi?", ["Joul","Nyuton","Vatt","Paskal"], 1],
+      ["Fizika", "Bosimning o'lchov birligi qaysi?", ["Paskal","Nyuton","Kilogramm","Metr"], 0],
+      ["Fizika", "Massaning SI tizimidagi o'lchov birligi qaysi?", ["Gramm","Tonna","Kilogramm","Nyuton"], 2],
+      ["Fizika", "Normal bosimda suv necha °C da qaynaydi?", ["50 °C","100 °C","0 °C","200 °C"], 1],
+      ["Fizika", "Mexanik ish qaysi formula bilan hisoblanadi?", ["A = F / s","A = F + s","A = s / F","A = F · s"], 3],
+      ["Fizika", "Tok kuchining o'lchov birligi qaysi?", ["Volt","Om","Amper","Vatt"], 2],
+      ["Fizika", "Yorug'likning vakuumdagi tezligi taxminan qancha?", ["300 000 km/s","300 km/s","3 000 km/s","30 km/s"], 0],
+      ["Fizika", "Zanjirning qismi uchun Om qonuni qaysi formula bilan ifodalanadi?", ["I = U · R","I = U / R","I = R / U","I = U + R"], 1],
+      ["Fizika", "Muzning suvga aylanishi qanday jarayon deyiladi?", ["Bug'lanish","Kondensatsiya","Erish","Qotish"], 2]
+    ]
+  },
+  {
+    title: "4-test · Matematika",
+    topic: "Matematika (tenglamalar va geometriya)",
+    questions: [
+      ["Matematika", "3x + 6 = 15 tenglamada x nechaga teng?", ["2","3","4","5"], 1],
+      ["Matematika", "Tomonlari 4 va 7 bo'lgan to'g'ri to'rtburchakning perimetri nechaga teng?", ["11","28","22","18"], 2],
+      ["Matematika", "5² − 3² ifodaning qiymati nechaga teng?", ["16","4","34","8"], 0],
+      ["Matematika", "Teng yonli uchburchakning asosidagi burchaklari qanday bo'ladi?", ["O'zaro teng","Turlicha","Ikkalasi to'g'ri burchak","Ikkalasi o'tmas burchak"], 0],
+      ["Matematika", "10 va 20 sonlarining o'rta arifmetigi nechaga teng?", ["30","15","10","25"], 1],
+      ["Matematika", "Asosi 10, balandligi 6 bo'lgan uchburchakning yuzi nechaga teng?", ["60","16","30","15"], 2],
+      ["Matematika", "−5 + 8 ifodaning qiymati nechaga teng?", ["−3","13","3","−13"], 2],
+      ["Matematika", "Aylana uzunligi qaysi formula bilan topiladi?", ["C = 2πr","C = πr²","C = πd²","C = 2r"], 0],
+      ["Matematika", "1 kilometr necha metrga teng?", ["10","100","1000","10 000"], 2],
+      ["Matematika", "x² = 64 tenglamaning musbat ildizi nechaga teng?", ["6","8","16","32"], 1]
+    ]
+  },
+  {
+    title: "5-test · Ona tili",
+    topic: "Ona tili (so'z turkumlari va gap)",
+    questions: [
+      ["Ona tili", "Son so'z turkumi qaysi so'roqqa javob bo'ladi?", ["Nechta?","Kim?","Qanday?","Nima qildi?"], 0],
+      ["Ona tili", "\"Men\" so'zi qaysi so'z turkumiga kiradi?", ["Ot","Sifat","Olmosh","Fe'l"], 2],
+      ["Ona tili", "\"Maktab\" so'zida nechta unli tovush bor?", ["2","1","3","4"], 0],
+      ["Ona tili", "Quyidagilardan qaysi biri juft so'z?", ["Aka-uka","Katta","Kitoblar","Yozdi"], 0],
+      ["Ona tili", "\"Kitobni\" so'zidagi -ni qo'shimchasi qaysi kelishik qo'shimchasi?", ["Qaratqich","Tushum","Jo'nalish","O'rin-payt"], 1],
+      ["Ona tili", "Undov belgisi qanday gapning oxiriga qo'yiladi?", ["Hayajon yoki buyruq ifodalangan gapga","Har qanday gapga","Faqat so'roq gapga","Faqat darak gapga"], 0],
+      ["Ona tili", "\"Yaxshi\" so'ziga zid ma'noli so'z qaysi?", ["Go'zal","Katta","Yomon","Chiroyli"], 2],
+      ["Ona tili", "Quyidagi so'zlardan qaysi biri ot?", ["Yugurmoq","Uzun","Daraxt","Tez"], 2],
+      ["Ona tili", "Ega qaysi so'roqlarga javob bo'ladi?", ["Nima qildi?","Qanday?","Qayerda?","Kim? Nima?"], 3],
+      ["Ona tili", "Lug'at nima uchun ishlatiladi?", ["So'zlarning ma'nosini bilish uchun","Hisob-kitob qilish uchun","Rasm chizish uchun","Musiqa tinglash uchun"], 0]
+    ]
+  },
+  {
+    title: "6-test · Fizika",
+    topic: "Fizika (energiya, tovush va elektr)",
+    questions: [
+      ["Fizika", "Energiyaning o'lchov birligi qaysi?", ["Nyuton","Joul","Amper","Om"], 1],
+      ["Fizika", "Zichlik qaysi formula bilan topiladi?", ["ρ = m / V","ρ = m · V","ρ = V / m","ρ = m + V"], 0],
+      ["Fizika", "Quvvatning o'lchov birligi qaysi?", ["Joul","Paskal","Vatt","Volt"], 2],
+      ["Fizika", "Tovush qaysi muhitda tarqalmaydi?", ["Suvda","Havoda","Vakuumda","Po'latda"], 2],
+      ["Fizika", "Og'irlik kuchi qaysi formula bilan topiladi?", ["F = m / g","F = m · g","F = g / m","F = m + g"], 1],
+      ["Fizika", "Elektr kuchlanishning o'lchov birligi qaysi?", ["Amper","Om","Vatt","Volt"], 3],
+      ["Fizika", "Normal bosimda muz necha °C da eriydi?", ["100 °C","0 °C","−10 °C","37 °C"], 1],
+      ["Fizika", "Magnitning qutblari qanday nomlanadi?", ["Shimoliy va janubiy","Musbat va manfiy","Issiq va sovuq","Yuqori va quyi"], 0],
+      ["Fizika", "Issiqlik uzatishning turlari qaysilar?", ["Bosim, zichlik, massa","Faqat nurlanish","Issiqlik o'tkazuvchanlik, konveksiya, nurlanish","Faqat konveksiya"], 2],
+      ["Fizika", "Elektr zanjirida kuchlanishni o'lchaydigan asbob qaysi?", ["Ampermetr","Voltmetr","Termometr","Dinamometr"], 1]
+    ]
+  },
+  {
+    title: "7-test · Matematika",
+    topic: "Matematika (amallar va geometriya)",
+    questions: [
+      ["Matematika", "12 · 12 nechaga teng?", ["124","132","144","154"], 2],
+      ["Matematika", "2(x + 3) ifodani qavslarni ochib yozing.", ["2x + 3","2x + 6","x + 6","2x + 5"], 1],
+      ["Matematika", "To'g'ri burchak necha gradusga teng?", ["45°","60°","90°","180°"], 2],
+      ["Matematika", "Eng kichik tub son qaysi?", ["1","2","3","0"], 1],
+      ["Matematika", "0,5 sonining oddiy kasr ko'rinishi qaysi?", ["1/2","1/5","5/100","2/1"], 0],
+      ["Matematika", "Qirrasi 2 bo'lgan kubning hajmi nechaga teng?", ["6","4","8","12"], 2],
+      ["Matematika", "√81 nechaga teng?", ["8","9","7","10"], 1],
+      ["Matematika", "y = 2x + 1 funksiyada x = 3 bo'lsa, y nechaga teng?", ["6","8","9","7"], 3],
+      ["Matematika", "Teng tomonli uchburchakning har bir burchagi necha gradus?", ["30°","45°","60°","90°"], 2],
+      ["Matematika", "3/4 + 1/4 nechaga teng?", ["1","4/8","1/2","2"], 0]
+    ]
+  },
+  {
+    title: "8-test · Ona tili",
+    topic: "Ona tili (imlo va gap bo'laklari)",
+    questions: [
+      ["Ona tili", "Quyidagilardan qaysi qatorda faqat unli tovushlar berilgan?", ["a, o, i, e, u, o'","b, d, g","s, sh, ch","m, n, l"], 0],
+      ["Ona tili", "Uyushiq bo'laklar orasiga qaysi tinish belgisi qo'yiladi?", ["Vergul","Nuqta","So'roq belgisi","Qo'shtirnoq"], 0],
+      ["Ona tili", "\"Qalam\" so'zining ko'plik shakli qaysi?", ["Qalamni","Qalamga","Qalamlar","Qalamda"], 2],
+      ["Ona tili", "Fe'lning zamonlari qaysilar?", ["O'tgan, hozirgi, kelasi","Birlik, ko'plik","Katta, kichik","Bosh, ikkinchi darajali"], 0],
+      ["Ona tili", "Maqol nima?", ["Xalq donoligini ifodalovchi qisqa hikmatli gap","Uzun hikoya","She'r turi","Ertak"], 0],
+      ["Ona tili", "\"Baland\" so'zi qaysi so'z turkumiga kiradi?", ["Fe'l","Son","Sifat","Olmosh"], 2],
+      ["Ona tili", "Qayerda? Qachon? Qanday? so'roqlariga javob bo'ladigan gap bo'lagi qaysi?", ["Ega","Kesim","To'ldiruvchi","Hol"], 3],
+      ["Ona tili", "Qaysi so'z to'g'ri yozilgan?", ["Maqtab","Maktab","Mactab","Maktap"], 1],
+      ["Ona tili", "Sifat darajalari qaysilar?", ["Birlik, ko'plik","Bosh, qaratqich","Oddiy, qiyosiy, orttirma","Ega, kesim"], 2],
+      ["Ona tili", "O'zbekiston Respublikasining davlat tili qaysi?", ["Rus tili","Ingliz tili","O'zbek tili","Qoraqalpoq tili"], 2]
+    ]
+  },
+  {
+    title: "9-test · Fizika",
+    topic: "Fizika (kuchlar va issiqlik)",
+    questions: [
+      ["Fizika", "Jismning o'z tezligini saqlab qolish xususiyati nima deyiladi?", ["Inersiya","Bosim","Zichlik","Ishqalanish"], 0],
+      ["Fizika", "Ishqalanish kuchi jism harakatiga qanday ta'sir qiladi?", ["Tezlashtiradi","Massasini oshiradi","Harakatga qarshilik qiladi","Ta'sir qilmaydi"], 2],
+      ["Fizika", "Suyuqlik ichidagi jismga ta'sir qiladigan Arximed kuchi qayoqqa yo'nalgan?", ["Pastga","Yuqoriga","Yon tomonga","Ta'sir qilmaydi"], 1],
+      ["Fizika", "Temperaturaning SI tizimidagi o'lchov birligi qaysi?", ["Selsiy","Farengeyt","Kelvin","Joul"], 2],
+      ["Fizika", "Yorug'lik qaytishida tushish burchagi qaytish burchagiga nisbatan qanday?", ["Katta","Teng","Kichik","Ikki barobar"], 1],
+      ["Fizika", "Quyidagilardan qaysi biri elektr tokini yaxshi o'tkazadi?", ["Rezina","Mis","Shisha","Yog'och"], 1],
+      ["Fizika", "Kondensatsiya qanday jarayon?", ["Suyuqlikning bug'ga aylanishi","Qattiq jismning erishi","Suyuqlikning qotishi","Bug'ning suyuqlikka aylanishi"], 3],
+      ["Fizika", "Uyda sarflangan elektr energiyasi qaysi birlikda hisoblanadi?", ["kVt·soat","Nyuton","Metr","Paskal"], 0],
+      ["Fizika", "Tovushning balandligi nimaga bog'liq?", ["Jismning rangiga","Tebranish chastotasiga","Jismning massasiga","Jismning hajmiga"], 1],
+      ["Fizika", "Oy Yerning nimasi hisoblanadi?", ["Yulduzi","Sayyorasi","Kometasi","Tabiiy yo'ldoshi"], 3]
+    ]
+  },
+  {
+    title: "10-test · Matematika",
+    topic: "Matematika (qisqa ko'paytirish va kasrlar)",
+    questions: [
+      ["Matematika", "7 · 8 nechaga teng?", ["54","56","48","64"], 1],
+      ["Matematika", "Rombning diagonallari kesishganda qanday burchak hosil qiladi?", ["30°","45°","90°","60°"], 2],
+      ["Matematika", "10² nechaga teng?", ["20","100","1000","10"], 1],
+      ["Matematika", "(x − 2)(x + 2) ifoda nimaga teng?", ["x² − 4","x² + 4","x² − 2","x² − 4x"], 0],
+      ["Matematika", "Eng katta ikki xonali son qaysi?", ["90","98","99","100"], 2],
+      ["Matematika", "2/6 kasrni qisqartirsak qaysi kasr hosil bo'ladi?", ["1/2","1/3","2/3","1/6"], 1],
+      ["Matematika", "25% qaysi kasrga teng?", ["1/2","1/3","1/5","1/4"], 3],
+      ["Matematika", "x² − 5x + 6 = 0 tenglamaning ildizlari qaysilar?", ["2 va 3","1 va 6","−2 va −3","5 va 6"], 0],
+      ["Matematika", "Tomonlari 3, 4 va 5 bo'lgan uchburchak qanday uchburchak?", ["Teng tomonli","To'g'ri burchakli","Teng yonli","O'tmas burchakli"], 1],
+      ["Matematika", "1 soat necha daqiqa?", ["30","100","60","120"], 2]
+    ]
+  }
+];
+
+/* ============ HOLAT ============ */
+const app = document.getElementById("app");
+const state = { view: "list", testIndex: 0, current: 0, answers: {}, results: {} };
+const L = ["A","B","C","D"];
+const total = TESTS.reduce((s,t)=>s+t.questions.length,0);
+
+document.getElementById("chips").innerHTML =
+  [`8-sinf`, `${TESTS.length} ta test · ${total} savol`, `${TESTS.length} ta fan`, `Har savolda 1 ta to'g'ri javob`]
+  .map(t=>`<span class="chip">${t}</span>`).join("");
+
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+/* ============ TESTLAR RO'YXATI ============ */
+function showList(){
+  state.view = "list";
+  document.body.classList.add("is-home");
+  app.className = "panel home";
+  let from = 1;
+  const cards = TESTS.map((t,i)=>{
+    const n = t.questions.length;
+    const range = `${from}–${from+n-1} savollar`;
+    from += n;
+    const parts = t.title.split(" · ");
+    const r = state.results[i];
+    return `<button class="card" data-i="${i}">
+      <h3>${esc(parts[0])}</h3>
+      <span class="meta">${range}</span>
+      <span class="meta">${esc(parts[1]||t.topic)} · ${n} ta savol</span>
+      ${r?`<span class="score">Natija: ${r.score} / ${r.total}</span>`:""}
+      <span class="go">${r?"Qayta topshirish":"Boshlash"} →</span>
+    </button>`;}).join("");
+  app.innerHTML = `
+    <h2>Testni tanlang</h2>
+    <p class="lead">Har bir testda ${TESTS[0].questions.length} ta savol bor. Savollar ketma-ket chiqadi, har savolda bitta to'g'ri javob bor.</p>
+    <div class="cards">${cards}</div>`;
+  app.querySelectorAll(".card").forEach(b=>b.onclick=()=>startTest(+b.dataset.i));
+  window.scrollTo({top:0});
+}
+
+function startTest(i){
+  document.body.classList.remove("is-home");
+  app.className = "panel";
+  state.testIndex = i; state.current = 0; state.answers = {};
+  showQuestion();
+}
+
+/* ============ SAVOL ============ */
+function showQuestion(){
+  state.view = "question";
+  const t = TESTS[state.testIndex];
+  const n = t.questions.length;
+  const [topic, q, opts] = t.questions[state.current];
+  const sel = state.answers[state.current];
+  const isLast = state.current === n-1;
+
+  app.innerHTML = `
+    <div class="crumbs"><button id="back">Testlar ro'yxati</button> › <b>${esc(t.title)}</b></div>
+    <div class="counter">${state.current+1} / ${n}-savol</div>
+    <div class="bar"><i style="width:${((state.current+1)/n)*100}%"></i></div>
+    <div class="topic">${esc(t.topic)}</div>
+    <h2 class="question">${esc(q)}</h2>
+    <div class="options" role="radiogroup">
+      ${opts.map((o,i)=>`
+        <button class="option ${sel===i?"selected":""}" role="radio" aria-checked="${sel===i}" data-i="${i}">
+          <span class="radio"></span><span class="letter">${L[i]})</span><span>${esc(o)}</span>
+        </button>`).join("")}
+    </div>
+    <div class="note" id="note"></div>
+    <div class="nav">
+      <button class="btn ghost" id="prev" ${state.current===0?"disabled":""}>Oldingi</button>
+      <div class="right">
+        ${isLast?"":`<button class="btn" id="next">Keyingi</button>`}
+        <button class="btn finish" id="finish">Tugatish</button>
+      </div>
+    </div>`;
+
+  app.querySelectorAll(".option").forEach(b=>b.onclick=()=>{
+    state.answers[state.current] = +b.dataset.i;
+    showQuestion();
+  });
+  document.getElementById("back").onclick = showList;
+  document.getElementById("prev").onclick = ()=>{ state.current--; showQuestion(); };
+  const next = document.getElementById("next");
+  if(next) next.onclick = ()=>{ state.current++; showQuestion(); };
+  document.getElementById("finish").onclick = tryFinish;
+}
+
+let finishArmed = false;
+function tryFinish(){
+  const t = TESTS[state.testIndex];
+  const unanswered = t.questions.length - Object.keys(state.answers).length;
+  if(unanswered>0 && !finishArmed){
+    finishArmed = true;
+    document.getElementById("note").textContent =
+      `${unanswered} ta savolga javob berilmagan. Natijani ko'rish uchun "Tugatish" tugmasini yana bir marta bosing.`;
+    return;
+  }
+  finishArmed = false;
+  showResult();
+}
+
+/* ============ NATIJA ============ */
+function showResult(){
+  state.view = "result";
+  const t = TESTS[state.testIndex];
+  const n = t.questions.length;
+  let correct = 0, wrong = 0, skipped = 0;
+  t.questions.forEach((q,i)=>{
+    const a = state.answers[i];
+    if(a===undefined) skipped++;
+    else if(a===q[3]) correct++;
+    else wrong++;
+  });
+  const pct = Math.round(correct/n*100);
+  state.results[state.testIndex] = {score:correct,total:n};
+  const msg = pct>=86 ? "Ajoyib natija! Mavzuni yaxshi o'zlashtirgansiz."
+            : pct>=60 ? "Yaxshi! Xatolarni ko'rib chiqing va yana urinib ko'ring."
+            : "Mavzuni qayta takrorlab, testni yana bir bor topshiring.";
+
+  app.innerHTML = `
+    <div class="crumbs"><button id="back">Testlar ro'yxati</button> › <b>${esc(t.title)}</b> › <b>Natija</b></div>
+    <div class="score-box">
+      <div class="big">${correct} / ${n}</div>
+      <div class="pct">${pct}%</div>
+      <p>${msg}</p>
+      <div class="stats">
+        <span class="stat g">To'g'ri: ${correct}</span>
+        <span class="stat r">Noto'g'ri: ${wrong}</span>
+        <span class="stat n">Javobsiz: ${skipped}</span>
+      </div>
+    </div>
+    <div class="review">
+      <h3>Javoblar tahlili</h3>
+      ${t.questions.map((q,i)=>{
+        const a = state.answers[i];
+        const ok = a===q[3];
+        return `<div class="rev ${a===undefined?"":(ok?"ok":"no")}">
+          <div class="q">${i+1}. ${esc(q[1])}</div>
+          <div class="a">Sizning javobingiz: ${a===undefined?"<b class='r'>javob berilmagan</b>":`<b class="${ok?"g":"r"}">${L[a]}) ${esc(q[2][a])}</b>`}</div>
+          ${ok?"":`<div class="a">To'g'ri javob: <b class="g">${L[q[3]]}) ${esc(q[2][q[3]])}</b></div>`}
+        </div>`;}).join("")}
+    </div>
+    <div class="nav">
+      <button class="btn ghost" id="list">Testlar ro'yxati</button>
+      <button class="btn" id="retry">Qayta topshirish</button>
+    </div>`;
+  document.getElementById("back").onclick = showList;
+  document.getElementById("list").onclick = showList;
+  document.getElementById("retry").onclick = ()=>startTest(state.testIndex);
+  window.scrollTo({top:0});
+}
+
+showList();
+</script>
+</body>
+</html>
